@@ -11,6 +11,8 @@ import MinimalTemplate from '../../templates/MinimalTemplate';
 import StandardTemplate from '../../templates/StandardTemplate';
 import { STANDARD_TEMPLATES } from '../../templates/standardTemplates';
 import { exportToPDF, exportToDOCX } from '../../utils/exportUtils';
+import { aiErrorText } from '../creator/shared';
+import ApiKeyButton from '../ui/ApiKeyButton';
 import { scoreResume } from '../../services/aiService';
 
 const TEMPLATES = [
@@ -85,8 +87,8 @@ export default function ResumePreview() {
     setScoring(true);
     try {
       setScore(await scoreResume(resumeData));
-    } catch {
-      toast.error('AI scoring unavailable');
+    } catch (e) {
+      toast.error(aiErrorText(e));
     } finally {
       setScoring(false);
     }
@@ -106,6 +108,7 @@ export default function ResumePreview() {
           <button onClick={handleScore} disabled={scoring} className="btn btn-text">
             {scoring ? 'Checking…' : 'ATS score'}
           </button>
+          <ApiKeyButton />
           <button onClick={() => handleExport('docx')} disabled={!!exporting} className="btn btn-secondary">
             {exporting === 'docx' ? 'Preparing…' : 'Word'}
           </button>

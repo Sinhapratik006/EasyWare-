@@ -1,8 +1,11 @@
+import { getApiKey } from './apiKey.js';
+
 // Sends { prompt | messages, systemPrompt, schema, model, pdf } and returns { text, model, inputTokens, outputTokens }.
 export async function callAi(request) {
+  const apiKey = getApiKey();
   const response = await fetch('/api/ai', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(apiKey && { 'x-api-key': apiKey }) },
     body: JSON.stringify(request),
   });
 

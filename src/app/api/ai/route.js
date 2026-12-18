@@ -11,9 +11,11 @@ const isMessage = message =>
   ['user', 'assistant'].includes(message?.role) && typeof message.content === 'string' && message.content !== '';
 
 // Body: { prompt | messages, systemPrompt?, schema?, model?, pdf? }.
+// An "x-api-key" header holds the visitor's own Anthropic key, used instead of the site's. Never log or store it.
 // With a JSON schema, "text" is JSON that matches it. "pdf" is base64 and goes with the first message.
 export async function POST(request) {
-  if (!process.env.ANTHROPIC_API_KEY) return fail('Missing ANTHROPIC_API_KEY', 500);
+  const ownKey = request.headers.get('x-api-key');
+  if (!ownKey && !process.env.ANTHROPIC_API_KEY) return fail('Missing ANTHROPIC_API_KEY', 500);
 
   let body;
   try {
@@ -41,7 +43,7 @@ export async function POST(request) {
   }));
 
   try {
-    const message = await new Anthropic().beta.messages.create({
+    const message = await new Anthropic(ownKey ? { apiKey: ownKey } : {}).beta.messages.create({
       model,
       max_tokens: 16000,
       system: systemPrompt || DEFAULT_SYSTEM,
@@ -61,9 +63,13 @@ export async function POST(request) {
     const { input_tokens: inputTokens, output_tokens: outputTokens } = message.usage;
     return Response.json({ text, model: message.model, inputTokens, outputTokens });
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) return fail('The Anthropic API key was rejected', 500);
+    if (error instanceof Anthropic.AuthenticationError) {
+      return ownKey
+        ? fail('Anthropic rejected your API key. Check it, or remove it.', 401)
+        : fail('The Anthropic API key was rejected', 500);
+    }
     if (error instanceof Anthropic.RateLimitError) return fail('The AI is busy. Try again in a minute.', 429);
-    if (error instanceof Anthropic.APIError) return fail(error.message, error.status || 502);
+    if (error instanceof Anthropic.APIError) return fail(error.error?.error?.message ?? error.message, error.status || 502);
     return fail('AI request failed', 500);
   }
 }

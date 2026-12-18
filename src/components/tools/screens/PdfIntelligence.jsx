@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { Panel } from '../../creator/shared';
+import ApiKeyButton from '../../ui/ApiKeyButton';
 import Chat from './Chat';
 
 // Some hosts, such as Vercel, refuse requests over 4.5 MB, and base64 adds a third.
@@ -46,6 +47,7 @@ export default function PdfIntelligence() {
         <input id="pdf-file" type="file" accept="application/pdf" className="field" onChange={e => open(e.target.files[0])} />
         {error && <p role="alert" className="mt-2 font-bold text-(--danger)">{error}</p>}
         <p className="mt-3 text-sm text-(--muted)">The PDF is sent to Anthropic’s Claude with each question. Do not use a document you may not share.</p>
+        <ApiKeyButton />
       </Panel>
       <Panel title="Ask about it"><Chat key={file?.id} request={request} starters={STARTERS} disabled={!file} /></Panel>
     </div>

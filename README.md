@@ -64,6 +64,8 @@ src/
 
 AI requests are proxied through `src/app/api/ai/route.js`, so the Anthropic API key stays server-side. The route has no login or rate limit: add one before you put the site online, because every visitor's AI request is billed to your key.
 
+Visitors can also choose “Use your own API key” next to any AI button. Their key is saved in their browser, sent with each AI request in the `x-api-key` header, and used instead of yours. The server does not store it.
+
 Everything works without a key, except for the buttons marked AI and the tools that are only AI. Models and their prices are listed in `src/config/models.js`.
 
 ## Webhook inspector

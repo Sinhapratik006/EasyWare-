@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState, useSyncExternalStore } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
+import ApiKeyButton from '../ui/ApiKeyButton';
 
 const noSubscription = () => () => {};
 
@@ -50,7 +51,7 @@ export function addSaved(key, item) {
 }
 
 export const aiErrorText = error =>
-  (error.message.includes('API_KEY') ? 'AI is not set up on this site yet. Everything else here still works.' : error.message);
+  (error.message.includes('API_KEY') ? 'AI is not set up on this site yet. Choose “Use your own API key” to turn it on.' : error.message);
 
 export function useAi() {
   const [busy, setBusy] = useState(null);
@@ -70,7 +71,10 @@ export function useAi() {
 }
 
 export const AiNote = ({ what }) => (
-  <p className="text-[13px] text-(--muted)">AI buttons send {what} to Anthropic’s Claude. Everything else stays in this browser.</p>
+  <div className="text-[13px] text-(--muted)">
+    <p>AI buttons send {what} to Anthropic’s Claude. Everything else stays in this browser.</p>
+    <ApiKeyButton />
+  </div>
 );
 
 export async function copyText(text) {

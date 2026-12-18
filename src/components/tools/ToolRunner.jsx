@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useState } from 'react';
 import { aiErrorText, useSaved } from '../creator/shared';
+import ApiKeyButton from '../ui/ApiKeyButton';
 import { findTool } from '../../tools';
 
 function CopyButton({ value, label = 'Copy' }) {
@@ -237,6 +238,7 @@ export default function ToolRunner({ id }) {
         <div className="space-y-1 text-[13px] text-(--muted) empty:hidden">
           {tool.contacts && <p>“{tool.action}” contacts {tool.contacts}.</p>}
           {tool.sends && <p>“{aiButton}” sends {tool.sends} to Anthropic’s Claude.</p>}
+          {tool.sends && <ApiKeyButton />}
           {tool.save && <p>Your entries are saved in this browser only.</p>}
         </div>
       </section>

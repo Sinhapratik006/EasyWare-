@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { AI_MODELS, DEFAULT_MODEL } from '../../../config/models';
 import { Field, Panel, useSaved } from '../../creator/shared';
+import ApiKeyButton from '../../ui/ApiKeyButton';
 import Chat from './Chat';
 
 const FIRST = {
@@ -53,6 +54,7 @@ export default function AgentBuilder() {
           <Panel title={`Chat with ${agent.name || 'your agent'}`}>
             <Chat key={agent.id} request={request} disabled={!agent.role.trim()} />
             <p className="mt-4 text-sm text-(--muted)">The setup and your messages are sent to Anthropic’s Claude.</p>
+            <ApiKeyButton />
           </Panel>
         </div>
       )}

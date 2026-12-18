@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { callClaude } from '../../../services/aiService';
 import { base64ToText, bytesToBase64, toBytes, toUrlSafe } from '../../../tools/helpers';
 import { Field, Panel, copyText, useAi, useSaved } from '../../creator/shared';
+import ApiKeyButton from '../../ui/ApiKeyButton';
 
 const create = fields => ({ id: crypto.randomUUID(), title: '', tags: '', text: '', versions: [], ...fields });
 const variables = text => [...new Set([...text.matchAll(/\{\{\s*([\w -]+?)\s*\}\}/g)].map(m => m[1]))];
@@ -70,6 +71,7 @@ function Editor({ prompt, onChange, onRemove }) {
         </details>
       )}
       <p className="mt-4 text-sm text-(--muted)">“Test with AI” sends the prompt to Anthropic’s Claude.</p>
+      <ApiKeyButton />
     </Panel>
   );
 }

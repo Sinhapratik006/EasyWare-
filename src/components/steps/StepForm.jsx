@@ -5,7 +5,9 @@ import { Plus, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useResume } from '../../context/useResume';
 import { STEPS, TOTAL_STEPS } from '../../utils/steps';
+import ApiKeyButton from '../ui/ApiKeyButton';
 import ResetButton from '../ui/ResetButton';
+import { aiErrorText } from '../creator/shared';
 import { generateSummary, suggestSkills } from '../../services/aiService';
 
 function TagInput({ id, value, onChange, placeholder }) {
@@ -164,8 +166,8 @@ export default function StepForm() {
     try {
       await task();
       toast.success(successMessage);
-    } catch {
-      toast.error('AI unavailable. Check API key.');
+    } catch (e) {
+      toast.error(aiErrorText(e));
     } finally {
       setAiLoading(false);
     }
@@ -211,6 +213,7 @@ export default function StepForm() {
           </button>
         )}
         {step.id === 'skills' && <SkillSuggestions loading={aiLoading} onSuggest={handleAISkills} />}
+        {['summary', 'skills'].includes(step.id) && <div className="mt-3"><ApiKeyButton /></div>}
       </div>
 
       <div className="shrink-0 flex items-center justify-between px-5 lg:px-7 py-3.5 border-t border-(--border)">

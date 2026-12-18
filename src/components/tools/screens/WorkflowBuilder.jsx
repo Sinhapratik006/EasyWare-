@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AI_MODELS, DEFAULT_MODEL } from '../../../config/models';
 import { callAi } from '../../../services/aiService';
 import { Field, Panel, copyText, useAi, useSaved } from '../../creator/shared';
+import ApiKeyButton from '../../ui/ApiKeyButton';
 
 const newStep = (name, prompt) => ({ id: crypto.randomUUID(), name, prompt, model: DEFAULT_MODEL });
 const EXAMPLE = () => [
@@ -50,6 +51,7 @@ export default function WorkflowBuilder() {
           <button onClick={start} disabled={Boolean(busy) || !input.trim() || !steps.length || steps.some(s => !s.prompt.trim())} className="btn btn-primary">{busy ? 'Running…' : `Run ${steps.length} ${steps.length === 1 ? 'step' : 'steps'}`}</button>
         </div>
         <p className="mt-3 text-sm text-(--muted)">Each step is one request to Anthropic’s Claude. Steps are saved in this browser.</p>
+        <ApiKeyButton />
       </Panel>
       <ol className="space-y-6">
         {steps.map((step, i) => (
