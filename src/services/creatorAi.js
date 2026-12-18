@@ -83,3 +83,36 @@ Use only the facts given. Start with a line "Subject: ...". Return only the emai
 Creator: ${profile.name}. Niche: ${profile.niche}. Audience: ${profile.audience}. Reach: ${profile.channels}.
 Brand: ${deal.brand}. Contact: ${deal.contact || 'unknown'}. Idea: ${deal.notes || 'none yet'}.
 </source>`, SYSTEM);
+
+export const findNiches = ({ bio, samples, interests }) => askForList(
+  `Identify the 3 best niches on X for the person below, best fit first.
+Base them on what the person really posts about, knows or likes. Be specific: "budgeting for freelancers", not "finance".
+"name" is the niche in 2 to 6 words, different for each. "audience" is who it is for, as a short phrase that can follow the word "For".
+"why" says in one or two short sentences what in the source points to this niche. Do not claim audience sizes or growth.
+"topics" is 4 different subjects to post about regularly.
+
+<source>
+Bio: ${bio || 'not given'}
+Interests and skills: ${interests || 'not given'}
+Recent posts:
+${samples || 'none'}
+</source>`,
+  { name: text, audience: text, why: text, topics: { type: 'array', items: text } });
+
+export const xPosts = ({ niche, audience, topic, goal, tone, count }, samples, limit) => askForList(
+  `Write ${count} different posts for X in the niche below. The goal is: ${goal}.
+Each post stands alone, makes one point, opens with a strong first line and stays under ${limit - 20} characters. Vary the format.
+${tone === 'Match my posts'
+    ? 'Match the voice of the example posts. If there are none, be casual and clear.'
+    : `The tone is ${tone.toLowerCase()}.`} Do not reuse the wording of the examples.
+Do not make up personal stories or results for the writer. Use only those in the source.
+"title" names the idea in 2 to 6 words. "text" is the post.
+
+<source>
+Niche: ${niche}
+Audience: ${audience || 'not given'}
+Topic or notes: ${topic || 'choose fitting topics'}
+Example posts:
+${samples || 'none'}
+</source>`,
+  { title: text, text });

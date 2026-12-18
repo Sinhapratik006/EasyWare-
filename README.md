@@ -9,12 +9,13 @@ A resume builder and free tools for creators and developers, built with Next.js,
 - 16 resume templates: Classic, Modern, Creative, Minimal, Executive, Corporate, Professional, Academic, Technical, Consultant, Compact, Elegant, Clean, Graduate, Finance, and Contemporary
 - PDF and DOCX export
 - More than 100 tools at `/tools`: code and GitHub, APIs and servers, AI, social media, startups, formatters, converters, generators and calculators
-- Five creator tools at `/creator`:
+- Six creator tools at `/creator`:
   - Viral Clip Maker: finds moments in a transcript and cuts vertical clips with subtitles from a local file
   - Content Planner: board, calendar, calendar reminders (it does not post for you)
   - Viral Research: live trends from Hacker News and DEV, competitor hook analysis, post ideas
   - Thumbnail Studio: thumbnails, meme cards and variations in saved brand colors
   - Sponsor Deals: deal tracker, outreach email, media kit
+  - X Niche & Post Maker: suggests niches from your bio, interests and pasted posts, then writes X posts with AI
 - Landing page at `/` with the creator tools, resume builder (`/resume`), developer tools, sponsors and Buy Me a Coffee (last two set up in `src/config/support.js`)
 - Dark and light mode persisted in localStorage
 - Auto-save to browser localStorage

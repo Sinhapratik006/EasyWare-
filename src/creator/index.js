@@ -20,6 +20,10 @@ export const CREATOR_TOOLS = [
     id: 'deals', name: 'Sponsor Deals', color: 'fill-yellow',
     desc: 'Find brands, write outreach, build a media kit and track who still owes you.',
   },
+  {
+    id: 'x-posts', name: 'X Niche & Post Maker', color: 'fill-pink',
+    desc: 'Find the niche that fits you on X, then write posts for it with AI.',
+  },
 ];
 
 export const findCreatorTool = id => CREATOR_TOOLS.find(tool => tool.id === id);

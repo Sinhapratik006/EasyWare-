@@ -4,10 +4,13 @@ import ContentPlanner from '../../../components/creator/ContentPlanner';
 import DealManager from '../../../components/creator/DealManager';
 import ThumbnailStudio from '../../../components/creator/ThumbnailStudio';
 import ViralResearch from '../../../components/creator/ViralResearch';
+import XPostMaker from '../../../components/creator/XPostMaker';
 import { BrowserOnly } from '../../../components/creator/shared';
 import { CREATOR_TOOLS, findCreatorTool } from '../../../creator';
 
-const SCREENS = { clips: ClipMaker, planner: ContentPlanner, research: ViralResearch, studio: ThumbnailStudio, deals: DealManager };
+const SCREENS = {
+  clips: ClipMaker, planner: ContentPlanner, research: ViralResearch, studio: ThumbnailStudio, deals: DealManager, 'x-posts': XPostMaker,
+};
 
 export const dynamicParams = false;
 
