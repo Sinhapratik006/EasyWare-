@@ -1,21 +1,20 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Sparkles, ChevronRight, ChevronLeft, Loader2, Tag, X } from 'lucide-react';
+import { useId, useRef, useState } from 'react';
+import { Plus, X } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { useResume } from '../../context/useResume';
 import { STEPS, TOTAL_STEPS } from '../../utils/steps';
+import ResetButton from '../ui/ResetButton';
 import { generateSummary, suggestSkills } from '../../services/aiService';
-import toast from 'react-hot-toast';
 
-function TagInput({ value = [], onChange, placeholder }) {
+function TagInput({ id, value, onChange, placeholder }) {
   const [input, setInput] = useState('');
+  const inputRef = useRef(null);
 
   const addTag = (tag) => {
     const trimmed = tag.trim();
-    if (trimmed && !value.includes(trimmed)) {
-      onChange([...value, trimmed]);
-    }
+    if (trimmed && !value.includes(trimmed)) onChange([...value, trimmed]);
     setInput('');
   };
 
@@ -29,151 +28,142 @@ function TagInput({ value = [], onChange, placeholder }) {
   };
 
   return (
-    <div className="min-h-[80px] rounded-xl p-3 flex flex-wrap gap-2 cursor-text"
-      style={{ border: '1.5px solid var(--border)', background: 'var(--card)' }}
-      onClick={() => document.getElementById('tag-input')?.focus()}>
-      {value.map((tag) => (
-        <motion.span key={tag} initial={{ scale: 0 }} animate={{ scale: 1 }}
-          className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium"
-          style={{ background: 'var(--amber)22', color: 'var(--amber)', border: '1px solid var(--amber)44' }}>
-          <Tag size={10} />
-          {tag}
-          <button onClick={() => onChange(value.filter(t => t !== tag))} className="hover:opacity-60 ml-0.5">
-            <X size={10} />
-          </button>
-        </motion.span>
-      ))}
-      <input
-        id="tag-input"
-        value={input}
-        onChange={e => setInput(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={() => input && addTag(input)}
-        placeholder={value.length === 0 ? placeholder : 'Add more...'}
-        className="flex-1 min-w-24 bg-transparent outline-none text-sm"
-        style={{ color: 'var(--ink)' }}
-      />
+    <div className="field min-h-24 cursor-text" onClick={() => inputRef.current?.focus()}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        {value.map(tag => (
+          <span key={tag} className="inline-flex items-center gap-1 pl-2 pr-1 py-0.5 rounded-[3px] border border-(--border) bg-(--surface-alt) text-[13px]">
+            {tag}
+            <button type="button" aria-label={`Remove ${tag}`} onClick={() => onChange(value.filter(t => t !== tag))}
+              className="p-0.5 text-(--muted) hover:text-(--danger)">
+              <X size={13} />
+            </button>
+          </span>
+        ))}
+        <input
+          id={id}
+          ref={inputRef}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={() => input && addTag(input)}
+          placeholder={value.length === 0 ? placeholder : 'Add another'}
+          className="flex-1 min-w-28 py-0.5 bg-transparent"
+        />
+      </div>
     </div>
   );
 }
 
-function ArraySection({ step, data, onChange }) {
-  const emptyItem = Object.fromEntries(step.arrayFields.map(f => [f.key, '']));
-  const items = data || [];
-
-  const addItem = () => onChange([...items, { ...emptyItem }]);
-  const removeItem = (idx) => onChange(items.filter((_, i) => i !== idx));
-  const updateItem = (idx, key, val) => {
-    const updated = items.map((item, i) => i === idx ? { ...item, [key]: val } : item);
-    onChange(updated);
+function Field({ field, value, onChange, error }) {
+  const id = useId();
+  const errorId = `${id}-error`;
+  const common = {
+    id,
+    value: value || '',
+    onChange: e => onChange(e.target.value),
+    placeholder: field.placeholder,
+    className: 'field',
+    'aria-invalid': !!error,
+    'aria-describedby': error ? errorId : undefined,
   };
 
-  return (
-    <div className="space-y-4">
-      <AnimatePresence>
-        {items.map((item, idx) => (
-          <motion.div key={idx}
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="rounded-2xl p-4 relative"
-            style={{ border: '1.5px solid var(--border)', background: 'var(--card)' }}>
-            <button onClick={() => removeItem(idx)}
-              className="absolute top-3 right-3 p-1.5 rounded-lg hover:opacity-80 transition-opacity"
-              style={{ color: 'var(--rust)', background: 'var(--rust)11' }}>
-              <Trash2 size={13} />
-            </button>
-            <div className="text-xs font-semibold mb-3 uppercase tracking-wide" style={{ color: 'var(--muted)' }}>
-              #{idx + 1}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {step.arrayFields.map(field => (
-                <div key={field.key} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>
-                  <label className="text-xs font-medium mb-1.5 block" style={{ color: 'var(--slate)' }}>
-                    {field.label}
-                  </label>
-                  {field.type === 'textarea' ? (
-                    <textarea
-                      rows={field.rows || 3}
-                      value={item[field.key] || ''}
-                      onChange={e => updateItem(idx, field.key, e.target.value)}
-                      placeholder={field.placeholder}
-                      className="w-full rounded-xl px-3 py-2.5 text-sm outline-none resize-none transition-all"
-                      style={{
-                        border: '1.5px solid var(--border)',
-                        background: 'var(--paper)',
-                        color: 'var(--ink)',
-                      }}
-                      onFocus={e => e.target.style.borderColor = 'var(--amber)'}
-                      onBlur={e => e.target.style.borderColor = 'var(--border)'}
-                    />
-                  ) : (
-                    <input
-                      type={field.type || 'text'}
-                      value={item[field.key] || ''}
-                      onChange={e => updateItem(idx, field.key, e.target.value)}
-                      placeholder={field.placeholder}
-                      className="w-full rounded-xl px-3 py-2.5 text-sm outline-none transition-all"
-                      style={{
-                        border: '1.5px solid var(--border)',
-                        background: 'var(--paper)',
-                        color: 'var(--ink)',
-                      }}
-                      onFocus={e => e.target.style.borderColor = 'var(--amber)'}
-                      onBlur={e => e.target.style.borderColor = 'var(--border)'}
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+  let control;
+  if (field.type === 'tags') {
+    control = <TagInput id={id} value={value || []} onChange={onChange} placeholder={field.placeholder} />;
+  } else if (field.type === 'textarea') {
+    control = <textarea {...common} rows={field.rows || 4} />;
+  } else {
+    control = <input {...common} type={field.type || 'text'} required={field.required} />;
+  }
 
-      <button onClick={addItem}
-        className="w-full py-3 rounded-2xl text-sm font-medium flex items-center justify-center gap-2 transition-all hover:opacity-80 border-2 border-dashed"
-        style={{ borderColor: 'var(--border)', color: 'var(--muted)' }}>
+  return (
+    <div>
+      <label htmlFor={id} className="label">
+        {field.label}
+        {field.required && <span className="text-(--danger)"> *</span>}
+      </label>
+      {control}
+      {error && <p id={errorId} className="mt-1.5 text-[13px] text-(--danger)">{error}</p>}
+    </div>
+  );
+}
+
+function ArraySection({ step, items, onChange }) {
+  const addItem = () => onChange([...items, Object.fromEntries(step.arrayFields.map(f => [f.key, '']))]);
+  const removeItem = (index) => onChange(items.filter((_, i) => i !== index));
+  const updateItem = (index, key, value) =>
+    onChange(items.map((item, i) => (i === index ? { ...item, [key]: value } : item)));
+
+  return (
+    <div>
+      {items.map((item, index) => (
+        <fieldset key={index} className="mb-6 pb-6 border-b border-(--border)">
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <h3 className="text-sm font-semibold truncate">
+              {item[step.arrayFields[0].key] || `Entry ${index + 1}`}
+            </h3>
+            <button type="button" onClick={() => removeItem(index)} aria-label={`Remove entry ${index + 1}`}
+              className="text-[13px] text-(--danger) hover:underline">
+              Remove
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {step.arrayFields.map(field => (
+              <div key={field.key} className={field.type === 'textarea' ? 'sm:col-span-2' : ''}>
+                <Field field={field} value={item[field.key]} onChange={value => updateItem(index, field.key, value)} />
+              </div>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <button type="button" onClick={addItem} className="btn btn-secondary">
         <Plus size={16} />
-        Add {step.title}
+        {items.length ? 'Add another' : 'Add entry'}
       </button>
     </div>
   );
 }
 
+function SkillSuggestions({ loading, onSuggest }) {
+  const id = useId();
+  const [jobRole, setJobRole] = useState('');
+
+  return (
+    <form className="mt-6 pt-6 border-t border-(--border)"
+      onSubmit={e => { e.preventDefault(); if (jobRole.trim()) onSuggest(jobRole.trim()); }}>
+      <label htmlFor={id} className="label">Suggest skills for a job title</label>
+      <div className="flex gap-2">
+        <input id={id} value={jobRole} onChange={e => setJobRole(e.target.value)} placeholder="e.g. Data analyst" className="field min-w-0" />
+        <button type="submit" disabled={loading || !jobRole.trim()} className="btn btn-secondary">
+          {loading ? 'Suggesting…' : 'Suggest'}
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function StepForm() {
-  const { resumeData, updateField, currentStep, setCurrentStep } = useResume();
+  const { resumeData, updateField, currentStep, setCurrentStep, setPreviewMode } = useResume();
   const [aiLoading, setAiLoading] = useState(false);
   const [errors, setErrors] = useState({});
 
   const step = STEPS[currentStep];
-
-  const validate = () => {
-    const newErrors = {};
-    step.fields?.forEach(f => {
-      if (f.required && !resumeData[f.key]) {
-        newErrors[f.key] = `${f.label} is required`;
-      }
-    });
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
+  const isLast = currentStep === TOTAL_STEPS - 1;
 
   const handleNext = () => {
-    if (currentStep < TOTAL_STEPS - 1) {
-      if (!step.isArray && !step.isSkills && !validate()) return;
-      setCurrentStep(currentStep + 1);
-    }
+    const newErrors = {};
+    step.fields?.forEach(f => {
+      if (f.required && !resumeData[f.key]) newErrors[f.key] = `${f.label} is required`;
+    });
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length === 0) setCurrentStep(currentStep + 1);
   };
 
-  const handleBack = () => {
-    if (currentStep > 0) setCurrentStep(currentStep - 1);
-  };
-
-  const handleAISummary = async () => {
+  const runAI = async (task, successMessage) => {
     setAiLoading(true);
     try {
-      const summary = await generateSummary(resumeData);
-      updateField('summary', summary);
-      toast.success('AI summary generated!', { className: 'custom-toast' });
+      await task();
+      toast.success(successMessage);
     } catch {
       toast.error('AI unavailable. Check API key.');
     } finally {
@@ -181,153 +171,59 @@ export default function StepForm() {
     }
   };
 
-  const handleAISkills = async () => {
-    const jobRole = prompt('What job role are you applying for?');
-    if (!jobRole) return;
-    setAiLoading(true);
-    try {
-      const suggestions = await suggestSkills(jobRole, resumeData.skills);
-      const newSkills = [...new Set([...resumeData.skills, ...suggestions])];
-      updateField('skills', newSkills);
-      toast.success('Skills added!', { className: 'custom-toast' });
-    } catch {
-      toast.error('AI unavailable. Check API key.');
-    } finally {
-      setAiLoading(false);
-    }
-  };
+  const handleAISummary = () => runAI(async () => {
+    updateField('summary', await generateSummary(resumeData));
+  }, 'Summary written');
 
-  const isLast = currentStep === TOTAL_STEPS - 1;
+  const handleAISkills = (jobRole) => runAI(async () => {
+    const suggestions = await suggestSkills(jobRole, resumeData.skills);
+    updateField('skills', [...new Set([...resumeData.skills, ...suggestions])]);
+  }, 'Skills added');
 
   return (
     <div className="flex flex-col h-full">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={step.id}
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -30 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="flex-1 overflow-y-auto p-6 pb-32"
-        >
-          {/* Step header */}
-          <div className="mb-6">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-2xl flex items-center justify-center"
-                style={{ background: `${step.color}22`, color: step.color }}>
-                <step.icon size={20} />
-              </div>
-              <div>
-                <h2 className="font-display text-xl font-bold" style={{ color: 'var(--ink)' }}>{step.title}</h2>
-                <p className="text-sm" style={{ color: 'var(--muted)' }}>{step.subtitle}</p>
-              </div>
-            </div>
-            {/* AI buttons */}
-            {step.id === 'summary' && (
-              <button onClick={handleAISummary} disabled={aiLoading}
-                className="mt-3 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:opacity-80"
-                style={{ background: 'var(--brand-gradient)', color: 'white', boxShadow: '0 10px 22px var(--shadow)' }}>
-                {aiLoading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
-                Generate with AI
-              </button>
-            )}
-            {step.id === 'skills' && (
-              <button onClick={handleAISkills} disabled={aiLoading}
-                className="mt-3 flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold transition-all hover:opacity-80"
-                style={{ background: 'var(--cool-gradient)', color: 'white', boxShadow: '0 10px 22px var(--shadow)' }}>
-                {aiLoading ? <Loader2 size={13} className="animate-spin" /> : <Sparkles size={13} />}
-                AI Suggest Skills
-              </button>
-            )}
+      <div className="lg:hidden flex gap-2 px-5 py-3 border-b border-(--border) bg-(--surface-alt)">
+        <select aria-label="Resume section" value={currentStep} onChange={e => setCurrentStep(Number(e.target.value))} className="field">
+          {STEPS.map((s, i) => <option key={s.id} value={i}>{i + 1}. {s.title}</option>)}
+        </select>
+        <ResetButton />
+      </div>
+
+      <div key={step.id} className="flex-1 overflow-y-auto px-5 lg:px-7 py-7">
+        <h1 className="display text-3xl">{step.title}</h1>
+        <p className="mt-1 mb-6 text-sm text-(--muted)">{step.subtitle}</p>
+
+        {step.isArray ? (
+          <ArraySection step={step} items={resumeData[step.arrayKey] || []} onChange={value => updateField(step.arrayKey, value)} />
+        ) : (
+          <div className="space-y-5">
+            {step.fields.map(field => (
+              <Field key={field.key} field={field} value={resumeData[field.key]}
+                error={resumeData[field.key] ? undefined : errors[field.key]}
+                onChange={value => updateField(field.key, value)} />
+            ))}
           </div>
+        )}
 
-          {/* Fields */}
-          {step.isArray ? (
-            <ArraySection
-              step={step}
-              data={resumeData[step.arrayKey]}
-              onChange={(val) => updateField(step.arrayKey, val)}
-            />
-          ) : (
-            <div className="space-y-4">
-              {step.fields?.map(field => (
-                <div key={field.key}>
-                  <label className="text-sm font-medium mb-2 flex items-center gap-1.5" style={{ color: 'var(--slate)' }}>
-                    {field.icon && <field.icon size={14} />}
-                    {field.label}
-                    {field.required && <span style={{ color: 'var(--rust)' }}>*</span>}
-                  </label>
+        {step.id === 'summary' && (
+          <button onClick={handleAISummary} disabled={aiLoading} className="btn btn-secondary mt-4">
+            {aiLoading ? 'Writing…' : 'Write with AI'}
+          </button>
+        )}
+        {step.id === 'skills' && <SkillSuggestions loading={aiLoading} onSuggest={handleAISkills} />}
+      </div>
 
-                  {field.type === 'tags' ? (
-                    <TagInput
-                      value={resumeData[field.key] || []}
-                      onChange={(val) => updateField(field.key, val)}
-                      placeholder={field.placeholder}
-                    />
-                  ) : field.type === 'textarea' ? (
-                    <textarea
-                      rows={field.rows || 4}
-                      value={resumeData[field.key] || ''}
-                      onChange={e => updateField(field.key, e.target.value)}
-                      placeholder={field.placeholder}
-                      className="w-full rounded-2xl px-4 py-3 text-sm outline-none resize-none transition-all"
-                      style={{
-                        border: `1.5px solid ${errors[field.key] ? 'var(--rust)' : 'var(--border)'}`,
-                        background: 'var(--card)',
-                        color: 'var(--ink)',
-                      }}
-                      onFocus={e => e.target.style.borderColor = 'var(--amber)'}
-                      onBlur={e => e.target.style.borderColor = errors[field.key] ? 'var(--rust)' : 'var(--border)'}
-                    />
-                  ) : (
-                    <input
-                      type={field.type || 'text'}
-                      value={resumeData[field.key] || ''}
-                      onChange={e => updateField(field.key, e.target.value)}
-                      placeholder={field.placeholder}
-                      className="w-full rounded-2xl px-4 py-3 text-sm outline-none transition-all"
-                      style={{
-                        border: `1.5px solid ${errors[field.key] ? 'var(--rust)' : 'var(--border)'}`,
-                        background: 'var(--card)',
-                        color: 'var(--ink)',
-                      }}
-                      onFocus={e => e.target.style.borderColor = 'var(--amber)'}
-                      onBlur={e => e.target.style.borderColor = errors[field.key] ? 'var(--rust)' : 'var(--border)'}
-                    />
-                  )}
-                  {errors[field.key] && (
-                    <p className="text-xs mt-1" style={{ color: 'var(--rust)' }}>{errors[field.key]}</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Nav buttons */}
-      <div className="absolute bottom-0 left-0 right-0 p-5 flex justify-between items-center"
-        style={{ background: 'var(--paper)', borderTop: '1px solid var(--border)' }}>
-        <button onClick={handleBack} disabled={currentStep === 0}
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all hover:opacity-70 disabled:opacity-30"
-          style={{ color: 'var(--slate)' }}>
-          <ChevronLeft size={16} />
-          Back
-        </button>
-
-        <div className="flex items-center gap-1.5">
-          {STEPS.map((_, i) => (
-            <div key={i} className="w-1.5 h-1.5 rounded-full transition-all duration-300"
-              style={{ background: i === currentStep ? 'var(--amber)' : i < currentStep ? 'var(--sage)' : 'var(--border)' }} />
-          ))}
-        </div>
-
-        <button onClick={handleNext}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:opacity-90 hover:shadow-lg"
-          style={{ background: 'var(--brand-gradient)', boxShadow: '0 10px 22px var(--shadow)' }}>
-          {isLast ? 'Finish' : 'Next'}
-          <ChevronRight size={16} />
-        </button>
+      <div className="shrink-0 flex items-center justify-between px-5 lg:px-7 py-3.5 border-t border-(--border)">
+        <button onClick={() => setCurrentStep(currentStep - 1)} disabled={currentStep === 0} className="btn btn-secondary">Back</button>
+        <span className="text-[13px] text-(--muted)">Step {currentStep + 1} of {TOTAL_STEPS}</span>
+        {isLast ? (
+          <>
+            <button onClick={() => setPreviewMode(true)} className="btn btn-primary lg:hidden">View resume</button>
+            <button disabled className="btn btn-primary hidden lg:inline-flex">Next</button>
+          </>
+        ) : (
+          <button onClick={handleNext} className="btn btn-primary">Next</button>
+        )}
       </div>
     </div>
   );

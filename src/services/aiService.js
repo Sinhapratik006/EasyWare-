@@ -1,17 +1,22 @@
-async function callClaude(prompt, systemPrompt = '') {
+// Sends { prompt | messages, systemPrompt, schema, model, pdf } and returns { text, model, inputTokens, outputTokens }.
+export async function callAi(request) {
   const response = await fetch('/api/ai', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ prompt, systemPrompt }),
+    body: JSON.stringify(request),
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({ error: `The server answered with status ${response.status}` }));
 
   if (!response.ok) {
     throw new Error(data.error || 'AI request failed');
   }
 
-  return data.text || '';
+  return data;
+}
+
+export async function callClaude(prompt, systemPrompt = '', schema = undefined) {
+  return (await callAi({ prompt, systemPrompt, schema })).text;
 }
 
 export async function generateSummary(resumeData) {

@@ -1,91 +1,170 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-
 @import "tailwindcss";
 
+@theme {
+  --default-border-width: 2px;
+  --font-weight-medium: 700;
+  --font-weight-semibold: 700;
+}
+
+/* Comic style: bright page, white panels, thick ink outlines and hard shadows. */
 :root {
   color-scheme: light;
-  --ink: #181410;
-  --paper: #fbfaf7;
-  --cream: #f1ece4;
-  --card: #fffefd;
-  --card-soft: #f8f4ed;
-  --amber: #c99534;
-  --amber-light: #f0d489;
-  --sage: #6f927a;
-  --rust: #b75c45;
-  --blue: #4f759d;
-  --plum: #8068a8;
-  --slate: #4c5563;
-  --muted: #81786f;
-  --border: #e2d8ca;
-  --shadow: rgba(41, 29, 18, 0.1);
-  --brand-gradient: linear-gradient(135deg, #c99534 0%, #b75c45 100%);
-  --cool-gradient: linear-gradient(135deg, #6f927a 0%, #4f759d 100%);
-  --preview-bg: #ebe4d8;
-  --danger: #c85245;
-  --info: #386fa4;
-  --warning: #c17228;
+  --bg: #ffd83d;
+  --dots: #f5bd14;
+  --surface: #ffffff;
+  --surface-alt: #fff6cf;
+  --text: #141414;
+  --muted: #4a4a4a;
+  --border: #141414;
+  --border-strong: #141414;
+  --ink: #141414;
+  --primary: #123fb8;
+  --primary-soft: #bfe8ff;
+  --action: #d62718;
+  --action-hover: #b31c0f;
+  --success: #17692b;
+  --warning: #8a4b00;
+  --danger: #b3160a;
 }
 
 .dark {
   color-scheme: dark;
-  --ink: #f5efe6;
-  --paper: #12100e;
-  --cream: #1b1714;
-  --card: #211d19;
-  --card-soft: #272119;
-  --amber: #e1b55f;
-  --amber-light: #f0d489;
-  --sage: #8eb29a;
-  --rust: #da765d;
-  --blue: #86a8cb;
-  --plum: #aa94cf;
-  --slate: #c6bdb3;
-  --muted: #8d8379;
-  --border: #342c24;
-  --shadow: rgba(0, 0, 0, 0.38);
-  --brand-gradient: linear-gradient(135deg, #e1b55f 0%, #da765d 100%);
-  --cool-gradient: linear-gradient(135deg, #8eb29a 0%, #86a8cb 100%);
-  --preview-bg: #171411;
-  --danger: #f07a6b;
-  --info: #8ab4df;
-  --warning: #e09b52;
+  --bg: #17204a;
+  --dots: #24306a;
+  --surface: #0f1530;
+  --surface-alt: #1d2759;
+  --text: #fffbe8;
+  --muted: #c3c8e4;
+  --border: #7d88bd;
+  --border-strong: #fffbe8;
+  --ink: #fffbe8;
+  --primary: #ffd83d;
+  --primary-soft: #2c3a80;
+  --success: #86e08f;
+  --warning: #ffc266;
+  --danger: #ff9d92;
 }
 
-* { box-sizing: border-box; }
+@layer base {
+  body {
+    margin: 0;
+    font-family: 'Comic Neue', 'Comic Sans MS', 'Segoe UI', sans-serif;
+    background: var(--bg) radial-gradient(var(--dots) 2px, transparent 2.5px) 0 0 / 16px 16px;
+    color: var(--text);
+  }
 
-body {
-  font-family: 'DM Sans', sans-serif;
-  background: var(--paper);
-  color: var(--ink);
-  transition: background 0.3s, color 0.3s;
-  margin: 0;
+  button:not(:disabled), select { cursor: pointer; }
+
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
-::selection {
-  background: color-mix(in srgb, var(--amber) 32%, transparent);
-  color: var(--ink);
-}
+@layer components {
+  /* Comic lettering. A class, not h1/h2, so resume templates keep their own fonts. */
+  .display {
+    font-family: 'Bangers', 'Comic Neue', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    line-height: 1.1;
+  }
 
-input::placeholder,
-textarea::placeholder {
-  color: var(--muted);
-  opacity: 0.75;
-}
+  .panel {
+    border: 3px solid var(--ink);
+    background: var(--surface);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  a.panel { transition: transform 0.1s, box-shadow 0.1s; }
+  a.panel:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
 
-::-webkit-scrollbar { width: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  /* Bright fills keep dark text in both themes. */
+  .fill-cyan, .fill-pink, .fill-green, .fill-orange, .fill-yellow { color: #141414; }
+  .fill-cyan { background: #4fc3f7; }
+  .fill-pink { background: #ff8ab5; }
+  .fill-green { background: #7ddb6b; }
+  .fill-orange { background: #ffa940; }
+  .fill-yellow { background: #ffd83d; }
+
+  .bubble {
+    position: relative;
+    padding: 12px 18px;
+    border: 3px solid var(--ink);
+    border-radius: 24px;
+    background: var(--surface);
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    left: 36px;
+    bottom: -13px;
+    width: 20px;
+    height: 20px;
+    border: solid var(--ink);
+    border-width: 0 3px 3px 0;
+    background: var(--surface);
+    transform: skewX(35deg) rotate(45deg);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .btn-primary, .btn-secondary { border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .btn-primary { background: var(--action); color: #ffffff; }
+  .btn-primary:hover:not(:disabled) { background: var(--action-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); }
+  .btn-secondary:hover:not(:disabled) { background: var(--primary-soft); }
+  .btn-primary:active:not(:disabled), .btn-secondary:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
+
+  .btn-text { padding: 0 10px; color: var(--text); }
+  .btn-text:hover:not(:disabled) { background: var(--primary-soft); }
+
+  .label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .field {
+    display: block;
+    width: 100%;
+    padding: 8px 11px;
+    border: 2px solid var(--border-strong);
+    border-radius: 6px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .field::placeholder, .field input::placeholder { color: var(--muted); opacity: 0.85; }
+  .field:focus, .field:focus-within {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px var(--primary);
+  }
+  .field input:focus-visible { outline: none; }
+  .field[aria-invalid='true'] { border-color: var(--danger); }
+  textarea.field { resize: vertical; }
+}
 
 @media print {
   .no-print { display: none !important; }
   body { background: white !important; }
-  #resume-preview { box-shadow: none !important; }
-}
-
-.gradient-text {
-  background: var(--brand-gradient);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
 }

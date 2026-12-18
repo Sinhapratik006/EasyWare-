@@ -5,28 +5,46 @@ export async function exportToPDF(elementId = 'resume-preview') {
   const element = document.getElementById(elementId);
   if (!element) throw new Error('Resume element not found');
 
-  const canvas = await html2canvas(element, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: '#ffffff',
-    logging: false,
-  });
+  // Make sure the template's web font is ready before taking the snapshot.
+  await document.fonts.ready;
+
+  // html2canvas measures text baselines with an inline <img>. Tailwind makes images
+  // display:block, which shifts all text down, so undo that during the snapshot.
+  const baselineFix = document.createElement('style');
+  baselineFix.textContent = 'img { display: inline !important; }';
+  document.head.appendChild(baselineFix);
+
+  let canvas;
+  try {
+    canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false,
+      // Lay out at A4 width regardless of how wide the on-screen preview is.
+      onclone: (_doc, clonedElement) => { clonedElement.style.width = '210mm'; },
+    });
+  } finally {
+    baselineFix.remove();
+  }
 
   const imgData = canvas.toDataURL('image/png');
-  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
   const pdfWidth = pdf.internal.pageSize.getWidth();
   const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
 
+  // Ignore sub-millimetre rounding so a one-page resume doesn't get a blank page.
+  const tolerance = 1;
   let position = 0;
   const pageHeight = pdf.internal.pageSize.getHeight();
 
-  if (pdfHeight <= pageHeight) {
+  if (pdfHeight <= pageHeight + tolerance) {
     pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
   } else {
     let heightLeft = pdfHeight;
     pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
     heightLeft -= pageHeight;
-    while (heightLeft > 0) {
+    while (heightLeft > tolerance) {
       position = heightLeft - pdfHeight;
       pdf.addPage();
       pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, pdfHeight);
@@ -116,68 +134,4 @@ export async function exportToDOCX(resumeData) {
   const a = document.createElement('a');
   a.href = url; a.download = 'resume.docx'; a.click();
   URL.revokeObjectURL(url);
-}
-
-export async function exportToPPT(resumeData) {
-  const pptxgen = (await import('pptxgenjs')).default;
-  const prs = new pptxgen();
-  prs.layout = 'LAYOUT_WIDE';
-
-  const { fullName, email, phone, summary, skills, experience, education } = resumeData;
-
-  // Slide 1: Title
-  const s1 = prs.addSlide();
-  s1.background = { color: '1a1a2e' };
-  s1.addText(fullName || 'Your Name', {
-    x: 0.5, y: 1.5, w: '90%', h: 1.2,
-    fontSize: 48, bold: true, color: 'FFFFFF',
-    fontFace: 'Georgia',
-  });
-  s1.addText([{ text: email || '' }, { text: '  •  ' }, { text: phone || '' }], {
-    x: 0.5, y: 2.9, w: '90%', h: 0.5,
-    fontSize: 18, color: 'D4A853',
-  });
-  if (summary) {
-    s1.addText(summary, {
-      x: 0.5, y: 3.6, w: '90%', h: 1.8,
-      fontSize: 14, color: 'CCCCCC', italic: true,
-    });
-  }
-
-  // Slide 2: Experience
-  if (experience?.length) {
-    const s2 = prs.addSlide();
-    s2.background = { color: 'FAFAF8' };
-    s2.addText('EXPERIENCE', { x: 0.5, y: 0.3, w: '90%', h: 0.6, fontSize: 28, bold: true, color: '1a1a2e' });
-    experience.slice(0, 3).forEach((exp, i) => {
-      const y = 1.1 + i * 1.5;
-      s2.addText(`${exp.title} — ${exp.company}`, { x: 0.5, y, w: '70%', h: 0.4, fontSize: 16, bold: true, color: '333333' });
-      s2.addText(`${exp.startDate} – ${exp.endDate || 'Present'}`, { x: '72%', y, w: '25%', h: 0.4, fontSize: 13, color: '888888', align: 'right' });
-      if (exp.description) {
-        s2.addText(exp.description.substring(0, 180) + '...', { x: 0.5, y: y + 0.45, w: '90%', h: 0.8, fontSize: 12, color: '666666' });
-      }
-    });
-  }
-
-  // Slide 3: Skills & Education
-  const s3 = prs.addSlide();
-  s3.background = { color: '1a1a2e' };
-  s3.addText('SKILLS', { x: 0.5, y: 0.3, w: '90%', h: 0.6, fontSize: 28, bold: true, color: 'D4A853' });
-  if (skills?.length) {
-    const skillRows = [];
-    for (let i = 0; i < skills.length; i += 4) {
-      skillRows.push(skills.slice(i, i + 4).join('   •   '));
-    }
-    s3.addText(skillRows.join('\n'), { x: 0.5, y: 1.1, w: '90%', h: 2.5, fontSize: 14, color: 'FFFFFF' });
-  }
-  if (education?.length) {
-    s3.addText('EDUCATION', { x: 0.5, y: 4, w: '90%', h: 0.5, fontSize: 20, bold: true, color: 'D4A853' });
-    education.forEach((edu, i) => {
-      s3.addText(`${edu.degree} — ${edu.school} (${edu.year})`, {
-        x: 0.5, y: 4.6 + i * 0.5, w: '90%', h: 0.45, fontSize: 14, color: 'CCCCCC',
-      });
-    });
-  }
-
-  await prs.writeFile({ fileName: 'resume.pptx' });
 }

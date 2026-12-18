@@ -1,70 +1,55 @@
 'use client';
 
-import { Moon, Sun, RotateCcw, Eye, EyeOff } from 'lucide-react';
-import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Moon, Sun } from 'lucide-react';
 import { useResume } from '../../context/useResume';
-import { STEPS } from '../../utils/steps';
-import toast from 'react-hot-toast';
+import ResetButton from './ResetButton';
+
+function NavLink({ href, active, children }) {
+  return (
+    <Link href={href} aria-current={active ? 'page' : undefined}
+      className={`flex items-center h-full px-1.5 sm:px-3 font-bold ${active
+        ? 'fill-yellow'
+        : 'hover:bg-(--primary-soft)'}`}>
+      {children}
+    </Link>
+  );
+}
 
 export default function Header() {
-  const { isDark, setIsDark, resetResume, previewMode, setPreviewMode, currentStep, setCurrentStep } = useResume();
-
-  const handleReset = () => {
-    if (confirm('Reset all resume data? This cannot be undone.')) {
-      resetResume();
-      toast.success('Resume reset', { className: 'custom-toast' });
-    }
-  };
+  const { isDark, setIsDark, previewMode, setPreviewMode } = useResume();
+  const pathname = usePathname();
+  const onResume = pathname === '/resume';
 
   return (
-    <header className="h-14 flex items-center justify-between px-4 border-b shrink-0 no-print"
-      style={{ background: 'var(--paper)', borderColor: 'var(--border)', zIndex: 50 }}>
-      <div className="flex items-center gap-2 lg:hidden">
-        <div className="w-7 h-7 rounded-lg flex items-center justify-center text-white text-sm font-bold"
-          style={{ background: 'var(--brand-gradient)', boxShadow: '0 8px 18px var(--shadow)' }}>R</div>
-        <span className="font-display text-base font-bold" style={{ color: 'var(--ink)' }}>ResumeAI</span>
+    <header className="no-print h-14 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 border-b-3 border-(--ink) bg-(--surface)">
+      <div className="flex items-center gap-2 sm:gap-5 h-full">
+        <Link href="/" aria-label="Easyware home" className="shrink-0">
+          <img src="/favicon.svg" alt="" width={32} height={32} className="sm:hidden" />
+          <span className="display hidden sm:inline text-3xl">Easyware</span>
+        </Link>
+        <nav aria-label="Main" className="flex items-center h-full">
+          <NavLink href="/creator" active={pathname.startsWith('/creator')}>Creator</NavLink>
+          <NavLink href="/resume" active={onResume}>Resume</NavLink>
+          <NavLink href="/tools" active={pathname.startsWith('/tools')}>Tools</NavLink>
+        </nav>
       </div>
 
-      <div className="lg:hidden flex items-center gap-2">
-        <select
-          value={currentStep}
-          onChange={e => setCurrentStep(Number(e.target.value))}
-          className="text-xs py-1.5 px-2 rounded-lg outline-none border"
-          style={{ background: 'var(--card)', color: 'var(--ink)', borderColor: 'var(--border)' }}>
-          {STEPS.map((s, i) => <option key={s.id} value={i}>{s.title}</option>)}
-        </select>
-      </div>
-
-      <div className="hidden lg:flex items-center gap-1 text-xs" style={{ color: 'var(--muted)' }}>
-        <span>Resume Builder</span>
-        <span aria-hidden="true">/</span>
-        <span style={{ color: 'var(--ink)', fontWeight: 600 }}>{STEPS[currentStep]?.title}</span>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => setPreviewMode(!previewMode)}
-          className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all hover:opacity-70"
-          style={{ background: 'var(--cream)', color: 'var(--slate)' }}>
-          {previewMode ? <EyeOff size={13} /> : <Eye size={13} />}
-          {previewMode ? 'Form' : 'Preview'}
+      <div className="flex items-center gap-1">
+        {onResume && (
+          <>
+            <button onClick={() => setPreviewMode(!previewMode)} className="btn btn-secondary lg:hidden">
+              {previewMode ? 'Edit' : 'Preview'}
+            </button>
+            <ResetButton className="hidden lg:inline-flex" />
+          </>
+        )}
+        <button onClick={() => setIsDark(!isDark)} className={`btn btn-text ${onResume ? 'hidden sm:inline-flex' : ''}`}
+          aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
+          {isDark ? <Sun size={17} /> : <Moon size={17} />}
         </button>
-
-        <button onClick={handleReset}
-          className="p-2 rounded-lg transition-all hover:opacity-70"
-          style={{ color: 'var(--muted)', background: 'var(--card-soft)' }}
-          title="Reset resume">
-          <RotateCcw size={15} />
-        </button>
-
-        <motion.button
-          onClick={() => setIsDark(!isDark)}
-          className="p-2 rounded-lg transition-all hover:opacity-70"
-          style={{ color: 'var(--ink)', background: 'var(--card-soft)', border: '1px solid var(--border)' }}
-          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          whileTap={{ rotate: 180 }}>
-          {isDark ? <Sun size={15} /> : <Moon size={15} />}
-        </motion.button>
       </div>
     </header>
   );

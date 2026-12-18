@@ -1,34 +1,13 @@
-import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Link,
-  Globe,
-  FileText,
-  Briefcase,
-  GraduationCap,
-  Zap,
-  Trophy,
-  Award,
-  FolderOpen,
-  Code,
-  AtSign,
-} from "lucide-react";
-
 export const STEPS = [
   {
     id: "basics",
     title: "Personal Info",
-    subtitle: "Let's start with the basics",
-    icon: User,
-    color: "#c99534",
+    subtitle: "Your name and contact details",
     fields: [
       {
         key: "fullName",
         label: "Full Name",
         placeholder: "e.g. Alex Morgan",
-        icon: User,
         type: "text",
         required: true,
       },
@@ -36,7 +15,6 @@ export const STEPS = [
         key: "email",
         label: "Email Address",
         placeholder: "alex@example.com",
-        icon: Mail,
         type: "email",
         required: true,
       },
@@ -44,14 +22,12 @@ export const STEPS = [
         key: "phone",
         label: "Phone Number",
         placeholder: "+91 XXXXXXXXXX",
-        icon: Phone,
         type: "tel",
       },
       {
         key: "location",
         label: "Location",
         placeholder: "City, State, Country",
-        icon: MapPin,
         type: "text",
       },
     ],
@@ -60,28 +36,23 @@ export const STEPS = [
     id: "links",
     title: "Online Presence",
     subtitle: "Add your professional profiles",
-    icon: Globe,
-    color: "#6f927a",
     fields: [
       {
         key: "github",
         label: "GitHub Profile",
         placeholder: "https://github.com/username",
-        icon: Link,
         type: "url",
       },
       {
         key: "linkedin",
         label: "LinkedIn Profile",
         placeholder: "https://linkedin.com/in/username",
-        icon: AtSign,
         type: "url",
       },
       {
         key: "portfolio",
         label: "Portfolio / Website",
         placeholder: "https://yoursite.com",
-        icon: Globe,
         type: "url",
       },
     ],
@@ -89,9 +60,7 @@ export const STEPS = [
   {
     id: "summary",
     title: "Professional Summary",
-    subtitle: "Tell your story in 2–3 sentences",
-    icon: FileText,
-    color: "#b75c45",
+    subtitle: "Two or three sentences about your background",
     fields: [
       {
         key: "summary",
@@ -106,9 +75,7 @@ export const STEPS = [
   {
     id: "experience",
     title: "Work Experience",
-    subtitle: "Your professional journey",
-    icon: Briefcase,
-    color: "#4f759d",
+    subtitle: "List your most recent role first",
     isArray: true,
     arrayKey: "experience",
     arrayFields: [
@@ -149,8 +116,6 @@ export const STEPS = [
     id: "education",
     title: "Education",
     subtitle: "Your academic background",
-    icon: GraduationCap,
-    color: "#8068a8",
     isArray: true,
     arrayKey: "education",
     arrayFields: [
@@ -183,9 +148,7 @@ export const STEPS = [
   {
     id: "skills",
     title: "Skills",
-    subtitle: "What are you great at?",
-    icon: Zap,
-    color: "#c99534",
+    subtitle: "Tools and abilities relevant to the job",
     isSkills: true,
     fields: [
       {
@@ -200,9 +163,7 @@ export const STEPS = [
   {
     id: "projects",
     title: "Projects",
-    subtitle: "Showcase your work",
-    icon: FolderOpen,
-    color: "#6f927a",
+    subtitle: "Work you want employers to see",
     isArray: true,
     arrayKey: "projects",
     arrayFields: [
@@ -236,9 +197,7 @@ export const STEPS = [
   {
     id: "achievements",
     title: "Achievements",
-    subtitle: "Milestones & recognition",
-    icon: Trophy,
-    color: "#b75c45",
+    subtitle: "Awards and recognition",
     isArray: true,
     arrayKey: "achievements",
     arrayFields: [
@@ -268,8 +227,6 @@ export const STEPS = [
     id: "certifications",
     title: "Certifications",
     subtitle: "Credentials & licenses",
-    icon: Award,
-    color: "#4f759d",
     isArray: true,
     arrayKey: "certifications",
     arrayFields: [
@@ -298,8 +255,6 @@ export const STEPS = [
     id: "languages",
     title: "Languages",
     subtitle: "Technical & spoken languages",
-    icon: Code,
-    color: "#8068a8",
     isSkills: true,
     fields: [
       {
