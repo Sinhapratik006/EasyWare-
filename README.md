@@ -16,6 +16,8 @@ A resume builder and free tools for creators and developers, built with Next.js,
   - Thumbnail Studio: thumbnails, meme cards and variations in saved brand colors
   - Sponsor Deals: deal tracker, outreach email, media kit
   - X Niche & Post Maker: suggests niches from your bio, interests and pasted posts, then writes X posts with AI
+- PDF editor and PowerPoint editor at `/tools/pdf-editor` and `/tools/ppt-editor`. Files stay in the browser
+- Video to MP3 converter at `/tools/video-to-mp3`, also in the browser
 - Landing page at `/` with the creator tools, resume builder (`/resume`), developer tools, sponsors and Buy Me a Coffee (last two set up in `src/config/support.js`)
 - Dark and light mode persisted in localStorage
 - Auto-save to browser localStorage
@@ -54,6 +56,7 @@ src/
   components/      # UI, wizard, resume preview and creator tool components
   config/          # Sponsor and Buy Me a Coffee settings
   context/         # Resume state provider and hooks
+  editors/         # Reading and writing PDF and PowerPoint files
   creator/         # Logic for the creator tools
   services/        # Client services
   templates/       # Resume templates
@@ -68,6 +71,23 @@ AI requests are proxied through `src/app/api/ai/route.js`, so the Anthropic API 
 Visitors can also choose “Use your own API key” next to any AI button. Their key is saved in their browser, sent with each AI request in the `x-api-key` header, and used instead of yours. The server does not store it.
 
 Everything works without a key, except for the buttons marked AI and the tools that are only AI. Models and their prices are listed in `src/config/models.js`.
+
+## Media downloader
+
+The tool at `/tools/media-downloader` saves videos and photos from public X, Instagram and Pinterest posts. It needs two free programs on the server:
+
+```bash
+pip install -U yt-dlp
+winget install Gyan.FFmpeg   # macOS: brew install ffmpeg, Linux: apt install ffmpeg
+```
+
+Restart the terminal and the app afterwards. If the programs are not on the PATH, set `YTDLP_PATH` and `FFMPEG_PATH` in `.env.local`. Without ffmpeg, some videos save in lower quality or without sound. Update yt-dlp when a platform stops working.
+
+Videos are limited to 500 MB and three run at a time. Hosts that cannot run other programs, such as Vercel, cannot run this tool. Before you offer it on a public site, add a login or rate limit and check the platforms' terms and copyright rules.
+
+## PDF editor
+
+`public/pdfjs` holds fonts and decoders copied from `node_modules/pdfjs-dist`. When you update `pdfjs-dist`, copy its `cmaps`, `standard_fonts`, `iccs` and `wasm` folders again.
 
 ## Webhook inspector
 

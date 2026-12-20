@@ -2,6 +2,7 @@ import ai from './ai.js';
 import api from './api.js';
 import code from './code.js';
 import data from './data.js';
+import documents from './documents.js';
 import encoding from './encoding.js';
 import founder from './founder.js';
 import social from './social.js';
@@ -14,6 +15,7 @@ export const CATEGORIES = [
   { name: 'Code and GitHub', tools: code },
   { name: 'APIs and servers', tools: api },
   { name: 'AI', tools: ai },
+  { name: 'PDF and PowerPoint', tools: documents },
   { name: 'Social media', tools: social },
   { name: 'Startups', tools: founder },
   { name: 'Data and formatting', tools: data },

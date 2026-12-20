@@ -121,6 +121,8 @@ export default [
     },
     ask: ({ source, limit }) => ask(`Turn this into an X thread of 5 to 10 posts. Each post is under ${limit} characters and makes one point. The first must work alone as a hook. Use only facts from the text. Separate posts with a blank line.`, { source }),
   },
+  { id: 'media-downloader', name: 'Media downloader', desc: 'Save videos and photos from X, Instagram and Pinterest links', screen: true },
+  { id: 'video-to-mp3', name: 'Video to MP3', desc: 'Take the sound out of a video file and save it as an MP3', screen: true },
   { id: 'meme-factory', name: 'Meme factory', desc: 'Make meme cards from your own pictures', href: '/creator/studio?type=meme' },
   {
     id: 'subtitle-studio', name: 'Subtitle studio', desc: 'Turn a timed transcript into short SRT or VTT subtitles', file: 'subtitles',
