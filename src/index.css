@@ -62,7 +62,7 @@
 }
 
 @layer components {
-  /* Comic lettering. A class, not h1/h2, so resume templates keep their own fonts. */
+  /* Comic lettering. A class, not h1/h2, so headings elsewhere keep their own fonts. */
   .display {
     font-family: 'Bangers', 'Comic Neue', sans-serif;
     font-weight: 400;

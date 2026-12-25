@@ -2,47 +2,20 @@ import Link from 'next/link';
 import CreatorPanels from '../components/creator/CreatorPanels';
 import PageShell from '../components/ui/PageShell';
 import { COFFEE_USERNAME, SPONSOR_CONTACT, SPONSOR_SLOTS, SPONSORS } from '../config/support';
-import StandardTemplate from '../templates/StandardTemplate';
-import { STANDARD_TEMPLATES } from '../templates/standardTemplates';
 import { CATEGORIES, TOOLS, toolHref } from '../tools';
-
-const SAMPLE_TEMPLATE = STANDARD_TEMPLATES.find(t => t.id === 'corporate');
-const SAMPLE_RESUME = {
-  fullName: 'Alex Morgan',
-  email: 'alex@example.com',
-  phone: '+91 98765 43210',
-  location: 'Pune, India',
-  linkedin: 'https://linkedin.com/in/example',
-  summary: 'Software engineer with five years of experience building web products for finance and retail teams.',
-  experience: [
-    { title: 'Senior Software Engineer', company: 'Acme Corp', startDate: 'Jan 2022', endDate: '', description: 'Led the move of the billing platform to smaller services\nReduced page load time by 40%\nMentored three junior engineers' },
-    { title: 'Software Engineer', company: 'Globex', startDate: 'Jun 2019', endDate: 'Dec 2021', description: 'Built reporting tools used by the finance team\nAdded automated tests to the payment flow' },
-  ],
-  education: [{ degree: 'B.Tech, Computer Science', school: 'Example University', year: '2019', gpa: '8.7' }],
-  skills: ['JavaScript', 'React', 'Node.js', 'Python', 'PostgreSQL', 'Docker'],
-  projects: [{ name: 'Budget App', tech: 'React, Firebase', description: 'Tracks monthly spending and exports reports.' }],
-};
 
 function Intro() {
   return (
-    <section className="panel mb-10 grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] overflow-hidden">
+    <section className="panel mb-10 overflow-hidden">
       <div className="flex flex-col items-start p-5 sm:p-8 fill-cyan">
         <p className="bubble text-(--text) font-bold">Hey, what are we making today?</p>
-        <h1 className="display mt-8 text-4xl sm:text-6xl">Tools for creators, coders and job hunters</h1>
+        <h1 className="display mt-8 text-4xl sm:text-6xl">Free tools for social media creators</h1>
         <p className="mt-4 max-w-prose text-lg font-bold">
-          Cut clips, plan posts, design thumbnails, track sponsors, build a resume and fix messy JSON.
+          Find your niche, write posts, cut clips, design thumbnails, save videos and track sponsor deals. No account needed.
         </p>
         <div className="flex flex-wrap gap-3 mt-6">
           <Link href="/creator" className="btn btn-primary">Open creator tools</Link>
-          <Link href="/resume" className="btn btn-secondary">Build your resume</Link>
-        </div>
-      </div>
-      {/* A real template, shrunk to fit. "inert" keeps its sample links out of reach. */}
-      <div inert aria-hidden="true" className="relative h-64 lg:h-auto overflow-hidden border-t-3 lg:border-t-0 lg:border-l-3 border-(--ink) fill-pink">
-        <div className="absolute top-8 left-8 right-[-20%] h-[130%] overflow-hidden border-3 border-(--ink) bg-white rotate-3">
-          <div className="absolute top-0 left-0 w-[170%] origin-top-left scale-[0.588]">
-            <StandardTemplate data={SAMPLE_RESUME} config={SAMPLE_TEMPLATE} />
-          </div>
+          <Link href="/tools" className="btn btn-secondary">See all tools</Link>
         </div>
       </div>
     </section>

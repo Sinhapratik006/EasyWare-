@@ -1,6 +1,6 @@
 import Header from './Header';
 
-// Header plus a scrolling, centered page. Used by every page except the resume editor.
+// Header plus a scrolling, centered page.
 export default function PageShell({ children }) {
   return (
     <div className="flex flex-col h-dvh">

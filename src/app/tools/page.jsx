@@ -1,8 +1,8 @@
 import ToolList from '../../components/tools/ToolList';
 
 export const metadata = {
-  title: 'Tools for developers - Easyware',
-  description: 'Free calculators, converters, formatters and generators that run in your browser.',
+  title: 'Tools for creators - Easyware',
+  description: 'Free tools for social media creators: hooks, threads, analytics, subtitles, downloads, MP3s, QR codes and more.',
 };
 
 export default function ToolsPage() {

@@ -2,17 +2,16 @@ import Anthropic from '@anthropic-ai/sdk';
 import { AI_MODELS, DEFAULT_MODEL } from '../../../config/models';
 
 const MAX_PROMPT_LENGTH = 300_000;
-const MAX_PDF_LENGTH = 6_000_000;
-const DEFAULT_SYSTEM = 'You are a professional resume writer. Be concise, impactful, and ATS-friendly.';
+const DEFAULT_SYSTEM = 'You help online creators. Be concise and write in plain, natural language.';
 
 const fail = (error, status) => Response.json({ error }, { status });
 
 const isMessage = message =>
   ['user', 'assistant'].includes(message?.role) && typeof message.content === 'string' && message.content !== '';
 
-// Body: { prompt | messages, systemPrompt?, schema?, model?, pdf? }.
+// Body: { prompt | messages, systemPrompt?, schema?, model? }.
 // An "x-api-key" header holds the visitor's own Anthropic key, used instead of the site's. Never log or store it.
-// With a JSON schema, "text" is JSON that matches it. "pdf" is base64 and goes with the first message.
+// With a JSON schema, "text" is JSON that matches it.
 export async function POST(request) {
   const ownKey = request.headers.get('x-api-key');
   if (!ownKey && !process.env.ANTHROPIC_API_KEY) return fail('Missing ANTHROPIC_API_KEY', 500);
@@ -24,7 +23,7 @@ export async function POST(request) {
     return fail('Request body must be JSON', 400);
   }
 
-  const { prompt, systemPrompt, schema, pdf, model = DEFAULT_MODEL } = body ?? {};
+  const { prompt, systemPrompt, schema, model = DEFAULT_MODEL } = body ?? {};
   const messages = body?.messages ?? [{ role: 'user', content: prompt }];
   if (!Array.isArray(messages) || !messages.length || !messages.every(isMessage) || messages[0].role !== 'user') {
     return fail('Prompt is required', 400);
@@ -33,21 +32,13 @@ export async function POST(request) {
   if (messages.reduce((total, { content }) => total + content.length, 0) > MAX_PROMPT_LENGTH) {
     return fail('That text is too long. Try a shorter part of it.', 413);
   }
-  if (pdf !== undefined && (typeof pdf !== 'string' || pdf.length > MAX_PDF_LENGTH)) return fail('That PDF is too large', 413);
-
-  const input = messages.map(({ role, content }, i) => ({
-    role,
-    content: pdf && i === 0
-      ? [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdf } }, { type: 'text', text: content }]
-      : content,
-  }));
 
   try {
     const message = await new Anthropic(ownKey ? { apiKey: ownKey } : {}).beta.messages.create({
       model,
       max_tokens: 16000,
       system: systemPrompt || DEFAULT_SYSTEM,
-      messages: input,
+      messages,
       output_config: {
         effort: 'low',
         ...(schema && { format: { type: 'json_schema', schema } }),

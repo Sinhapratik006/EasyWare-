@@ -1,7 +1,6 @@
 import { parseCount, templateIdeas } from '../creator/hooks.js';
 import { clipCaptions, parseTranscript, toSrt } from '../creator/transcript.js';
-import { parseCSV } from './data.js';
-import { area, ask, check, compact, number, num, round, select, splitRows, text } from './helpers.js';
+import { area, ask, check, compact, number, num, round, select, parseCSV, splitRows, text } from './helpers.js';
 
 const SAMPLE_POSTS = 'Date,Post text,Impressions,Likes,Replies,Reposts,New follows\n2026-01-05,I quit my job today,12000,640,88,120,45\n2026-01-06,5 tools I use,3400,90,12,15,4\n2026-01-08,Good morning,800,12,3,0,0';
 const COLUMNS = {

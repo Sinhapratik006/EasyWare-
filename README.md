@@ -1,14 +1,9 @@
 # Easyware
 
-A resume builder and free tools for creators and developers, built with Next.js, React, Tailwind CSS, and Claude AI.
+Free tools for social media creators, built with Next.js, React, Tailwind CSS and Claude AI.
 
 ## Features
 
-- Step-by-step wizard across 10 resume sections
-- AI-generated summaries, skill suggestions, and ATS scoring
-- 16 resume templates: Classic, Modern, Creative, Minimal, Executive, Corporate, Professional, Academic, Technical, Consultant, Compact, Elegant, Clean, Graduate, Finance, and Contemporary
-- PDF and DOCX export
-- More than 100 tools at `/tools`: code and GitHub, APIs and servers, AI, social media, startups, formatters, converters, generators and calculators
 - Six creator tools at `/creator`:
   - Viral Clip Maker: finds moments in a transcript and cuts vertical clips with subtitles from a local file
   - Content Planner: board, calendar, calendar reminders (it does not post for you)
@@ -16,12 +11,12 @@ A resume builder and free tools for creators and developers, built with Next.js,
   - Thumbnail Studio: thumbnails, meme cards and variations in saved brand colors
   - Sponsor Deals: deal tracker, outreach email, media kit
   - X Niche & Post Maker: suggests niches from your bio, interests and pasted posts, then writes X posts with AI
-- PDF editor and PowerPoint editor at `/tools/pdf-editor` and `/tools/ppt-editor`. Files stay in the browser
-- Video to MP3 converter at `/tools/video-to-mp3`, also in the browser
-- Landing page at `/` with the creator tools, resume builder (`/resume`), developer tools, sponsors and Buy Me a Coffee (last two set up in `src/config/support.js`)
-- Dark and light mode persisted in localStorage
-- Auto-save to browser localStorage
-- Responsive form/preview workflow
+- More tools at `/tools`:
+  - Social media: tweet analytics, hook generator, thread converter, media downloader, video to MP3, subtitle studio, content repurposer, competitor tracker, brand voice analyzer
+  - Creator basics: text counter, case converter, invisible character finder, color converter, contrast checker, QR code generator
+- Landing page at `/` with the creator tools, sponsors and Buy Me a Coffee (last two set up in `src/config/support.js`)
+- Dark and light mode, saved in the browser
+- Work is saved in the browser. There are no accounts
 
 ## Setup
 
@@ -53,15 +48,11 @@ npm run start
 ```text
 src/
   app/             # Next.js App Router pages and API routes
-  components/      # UI, wizard, resume preview and creator tool components
+  components/      # UI, creator tool and tool page components
   config/          # Sponsor and Buy Me a Coffee settings
-  context/         # Resume state provider and hooks
-  editors/         # Reading and writing PDF and PowerPoint files
   creator/         # Logic for the creator tools
   services/        # Client services
-  templates/       # Resume templates
   tools/           # Tool definitions, grouped by category (see helpers.js for the format)
-  utils/           # Export helpers and step definitions
 ```
 
 ## AI
@@ -85,22 +76,14 @@ Restart the terminal and the app afterwards. If the programs are not on the PATH
 
 Videos are limited to 500 MB and three run at a time. Hosts that cannot run other programs, such as Vercel, cannot run this tool. Before you offer it on a public site, add a login or rate limit and check the platforms' terms and copyright rules.
 
-## PDF editor
-
-`public/pdfjs` holds fonts and decoders copied from `node_modules/pdfjs-dist`. When you update `pdfjs-dist`, copy its `cmaps`, `standard_fonts`, `iccs` and `wasm` folders again.
-
-## Webhook inspector
-
-Recorded webhooks are kept in the server's memory (`src/services/webhookStore.js`). That works with `npm run start` on one server. On a host that runs several copies, such as Vercel, replace it with a shared store such as Redis.
-
 ## Tech Stack
 
 - Next.js
 - React
 - Tailwind CSS v4
 - Lucide React icons
-- jsPDF + html2canvas
-- docx
 - react-hot-toast
+- Mediabunny (video to MP3)
+- yt-dlp (media downloader)
 
 Contributor - Pratik Sinha , Shivam Gaur

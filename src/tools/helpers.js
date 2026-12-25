@@ -37,24 +37,9 @@ export function number(value, label, { min = -Infinity, max = Infinity, integer 
 }
 
 export const round = (n, digits = 2) => String(Number(n.toFixed(digits)));
-export const money = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 2 });
 export const lines = (s) => s.split(/\r?\n/);
 
-export function parseJSON(source) {
-  try {
-    return JSON.parse(source);
-  } catch (e) {
-    throw new Error(`Invalid JSON: ${e.message}`, { cause: e });
-  }
-}
-
 export const compact = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
-
-export async function getJson(url) {
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`${new URL(url).hostname} answered with status ${response.status}.`);
-  return response.json();
-}
 
 // "a | b | c" lines to arrays. Tabs and commas also work as separators.
 export function splitRows(source, columns) {
@@ -66,22 +51,6 @@ export function splitRows(source, columns) {
   });
   if (!rows.length) throw new Error('Add at least one line.');
   return rows;
-}
-
-// Files and changed lines in the output of git diff.
-export function diffStats(diff) {
-  const files = [];
-  let inHunk = false;
-  for (const line of lines(diff)) {
-    const file = line.match(/^diff --git a\/(.+) b\/(.+)$/);
-    if (file) {
-      files.push({ name: file[2], added: 0, removed: 0 });
-      inHunk = false;
-    } else if (line.startsWith('@@')) inHunk = true;
-    else if (inHunk && files.length && line.startsWith('+')) files.at(-1).added++;
-    else if (inHunk && files.length && line.startsWith('-')) files.at(-1).removed++;
-  }
-  return files;
 }
 
 const AI_SYSTEM = `You are a careful expert helping with one task.
@@ -96,29 +65,6 @@ export function ask(task, sources) {
 }
 
 export const toBytes = (s) => new TextEncoder().encode(s);
-export const toHex = (bytes) => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('');
-
-export function bytesToBase64(bytes) {
-  let binary = '';
-  for (const b of bytes) binary += String.fromCharCode(b);
-  return btoa(binary);
-}
-
-export const toUrlSafe = (base64) => base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
-export function base64ToText(source) {
-  let binary;
-  try {
-    binary = atob(source.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/'));
-  } catch {
-    throw new Error('This is not valid Base64.');
-  }
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(binary, c => c.charCodeAt(0)));
-  } catch {
-    throw new Error('The decoded data is binary, not UTF-8 text.');
-  }
-}
 
 export function splitWords(s) {
   return s
@@ -128,14 +74,32 @@ export function splitWords(s) {
     .filter(Boolean);
 }
 
-export const slugify = (s) =>
-  s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').normalize('NFC').toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '');
+// Reads CSV, including quoted values with commas and line breaks.
+export function parseCSV(source, delimiter = ',') {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let quoted = false;
+  const endCell = () => { row.push(cell); cell = ''; };
+  const endRow = () => {
+    endCell();
+    if (row.length > 1 || row[0] !== '') rows.push(row);
+    row = [];
+  };
 
-// Rows whose text contains every word of the query.
-export function search(rows, query) {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = rows.filter(row => words.every(w => row.join(' ').toLowerCase().includes(w)));
-  if (!found.length) throw new Error('Nothing matches that search.');
-  return { rows: found };
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (source[i + 1] === '"') { cell += '"'; i++; }
+      else quoted = false;
+    } else if (c === '"' && cell === '') quoted = true;
+    else if (c === delimiter) endCell();
+    else if (c === '\n') endRow();
+    else if (c !== '\r') cell += c;
+  }
+  if (quoted) throw new Error('A quoted value is never closed.');
+  endRow();
+  if (!rows.length) throw new Error('Enter some CSV.');
+  return rows;
 }

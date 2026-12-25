@@ -5,7 +5,7 @@ import toast from 'react-hot-toast';
 import { openMedia, toMp3 } from '../../../creator/extractAudio';
 import { formatTime, parseTime } from '../../../creator/transcript';
 import { Field, Panel, download, fileName } from '../../creator/shared';
-import { FileButton } from './editor';
+import FileButton from '../FileButton';
 
 const QUALITIES = [
   { id: '320', label: 'Best (320 kbps)' }, { id: '192', label: 'High (192 kbps)' }, { id: '128', label: 'Normal (128 kbps)' }, { id: '64', label: 'Small file, for speech (64 kbps)' },
